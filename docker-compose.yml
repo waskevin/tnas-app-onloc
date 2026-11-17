@@ -1,0 +1,9 @@
+services:
+  onloc:
+    image: 
+calvicii/onloc-ui
+:
+beta
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
