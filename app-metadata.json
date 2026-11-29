@@ -8,6 +8,6 @@
     "linux/amd64",
     "linux/arm64"
   ],
-  "description": "Onloc container application prepared for TerraMaster TOS",
+  "description": "Self-hosted device tracking service for locating and controlling devices with real-time location data and remote commands.",
   "submission_status": "not_submitted"
 }
