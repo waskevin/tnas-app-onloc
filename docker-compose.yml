@@ -1,6 +1,71 @@
 services:
-  onloc:
-    image: calvicii/onloc-ui:beta
+  api:
+    image: ghcr.io/onloc-app/onloc-api:beta
     restart: unless-stopped
     environment:
-      TZ: Asia/Shanghai
+      DATABASE_URL: postgresql://onloc:onloc@db:5432/onloc?schema=public
+      PORT: "4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://api:4000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ui:
+    image: ghcr.io/onloc-app/onloc-ui:beta
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://ui:3000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: onloc
+      POSTGRES_USER: onloc
+      POSTGRES_PASSWORD: onloc
+    volumes:
+      - ./data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onloc -d onloc"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "6144:80"
+    command: >-
+      sh -c 'echo ":80 {
+        reverse_proxy /api* api:4000
+        reverse_proxy /ws* api:4000
+        reverse_proxy /docs* api:4000
+        reverse_proxy /uploads* api:4000
+        reverse_proxy ui:3000
+      }" > /etc/caddy/Caddyfile && caddy run --config /etc/caddy/Caddyfile'
+    depends_on:
+      api:
+        condition: service_healthy
+      ui:
+        condition: service_healthy
+
+networks:
+  default:
+    name: onloc-network
