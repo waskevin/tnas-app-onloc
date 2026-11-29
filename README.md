@@ -1,55 +1,29 @@
 # Onloc for TerraMaster TOS
 
-TOS 应用仓库说明：Onloc 的容器化部署与应用中心打包准备。
+Onloc 是自托管的设备定位与远程控制服务。官方部署由 API、React UI、PostgreSQL 和 Caddy 组成；本仓库按官方 Compose 结构准备 TOS 双架构应用。
 
-## 应用简介
+## 来源与架构
 
-Onloc 是一个可在自有 NAS 上运行的容器应用。
+- 上游部署：https://github.com/onloc-app/onloc
+- API 镜像：`ghcr.io/onloc-app/onloc-api:beta`
+- UI 镜像：`ghcr.io/onloc-app/onloc-ui:beta`
+- 数据库：`postgres:16-alpine`
+- 入口代理：`caddy:2-alpine`
+- 目标架构：`linux/amd64`、`linux/arm64`
 
-- 上游项目：https://onloc.app
-- Docker 镜像：calvicii/onloc-ui:beta
-- 项目仓库：https://github.com/waskevin/tnas-app-onloc
+## 访问与持久化
 
-## 双架构支持
+- TOS 宿主端口 `6144` → Caddy 容器端口 `80`。
+- PostgreSQL 数据持久化到 `./data`。
+- API 上传文件持久化到 `./uploads`。
+- 不使用 `privileged` 或 `host` 网络；服务通过 Compose 默认网络互联。
 
-本项目按双架构准备，目标平台为：
+## 官方部署一致性
 
-- linux/amd64（x86_64）
-- linux/arm64（aarch64）
-
-镜像版本固定为 beta，不使用 latest。发布前应分别在 amd64 与 arm64 节点完成镜像拉取和启动检查。
-
-## Docker 运行示例
-
-```bash
-docker run -d --name onloc --restart unless-stopped -e TZ=Asia/Shanghai calvicii/onloc-ui:beta
-```
-
-如应用提供 Web UI，请根据上游文档和镜像暴露端口配置 TOS 应用端口映射；不要直接复用系统保留端口。数据目录应映射到 NAS 应用数据目录，以便升级和备份。
-
-## 配置与数据
-
-- 配置项以官方镜像文档为准。
-- 不在仓库、镜像或 compose 文件中写入密码、令牌和私钥。
-- 数据卷使用持久化目录，卸载时按用户选择保留或删除。
+Compose 中的服务、镜像、健康检查、依赖顺序、端口和数据卷均依据上游 `docker-compose.beta.yml` 整理。发布前必须在 NAS x86_64 上验证 Caddy 入口返回真实 Onloc 页面，并清理临时测试容器；不得把单独 UI 容器的响应当作完整服务证据。
 
 ## 合规与维护
 
-- 来源：上游项目和 Docker Hub 镜像。
-- 版本：固定版本标签，变更时更新说明。
-- 权限：默认不使用 privileged 和 host network。
-- 许可证：以 Onloc 上游项目许可证为准。
-- 本仓库仅包含 TerraMaster 应用说明与打包准备文件，不代表已提交 TerraMaster 审核。
-
-## 相关链接
-
-- 上游：https://onloc.app
-- 镜像：https://hub.docker.com/r/calvicii/onloc-ui
-
-
-## 仓库文件
-
-- README.md：项目说明与双架构部署说明。
-- pp-metadata.json：镜像、版本和架构元数据。
-- docker-compose.yml：基础容器启动示例。
-
+- 本仓库只包含 TerraMaster 应用说明与打包准备文件；本次 NAS x86_64 预检已通过，仍不代表已通过 TerraMaster 审核。
+- 版本更新时同步核对 API/UI 镜像的 amd64、arm64 manifest、SHA-256 和许可证。
+- 默认数据库口令仅用于官方示例；生产部署应按平台能力提供用户可修改的安全配置。
