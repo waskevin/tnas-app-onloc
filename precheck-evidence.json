@@ -1,0 +1,16 @@
+{
+  "number": 74,
+  "name": "Onloc",
+  "dual_arch": true,
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "evidence": "runtime_probe_official_compose",
+  "precheck_status": "http_ok",
+  "screenshot_path": "precheck-screenshots/onloc/x86_64/recheck-official.png",
+  "http_status": 200,
+  "entrypoint": "http://${ip}:6144",
+  "services_healthy": ["api", "ui", "db"],
+  "submission_status": "not_submitted"
+}
