@@ -8,6 +8,5 @@
     "linux/amd64",
     "linux/arm64"
   ],
-  "description": "Self-hosted device tracking service with API, web UI, PostgreSQL persistence, and Caddy entrypoint for real-time device location and remote commands.",
-  "submission_status": "not_submitted"
+  "description": "Self-hosted device tracking service with API, web UI, PostgreSQL persistence, and Caddy entrypoint for real-time device location and remote commands."
 }
