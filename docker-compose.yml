@@ -3,7 +3,7 @@ services:
     image: ghcr.io/onloc-app/onloc-api:beta
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://onloc:onloc@db:5432/onloc?schema=public
+      DATABASE_URL: postgresql://onloc:${ONLOC_DB_PASSWORD:?set_a_strong_onloc_db_password}@db:5432/onloc?schema=public
       PORT: "4000"
     depends_on:
       db:
@@ -37,7 +37,7 @@ services:
     environment:
       POSTGRES_DB: onloc
       POSTGRES_USER: onloc
-      POSTGRES_PASSWORD: onloc
+      POSTGRES_PASSWORD: ${ONLOC_DB_PASSWORD:?set_a_strong_onloc_db_password}
     volumes:
       - ./data:/var/lib/postgresql/data
     healthcheck:
